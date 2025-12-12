@@ -1,0 +1,752 @@
+{% extends 'proj/admin/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Bike Purchases{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const downloadInvoiceBtn = document.getElementById('modal-download-invoice');
+    if (downloadInvoiceBtn) {
+      downloadInvoiceBtn.addEventListener('click', function() {
+        const modal = document.getElementById('transactionModal');
+        if (modal && modal.dataset.currentOrderId) {
+          downloadInvoice(modal.dataset.currentOrderId);
+        } else {
+          console.warn('No order ID found for invoice download');
+        }
+      });
+    } else {
+      console.warn('Download invoice button not found');
+    }
+    
+    const printDetailsBtn = document.getElementById('modal-print-details');
+    if (printDetailsBtn) {
+      printDetailsBtn.addEventListener('click', function() {
+        window.print();
+      });
+    } else {
+      console.warn('Print details button not found');
+    }
+    setTimeout(function() {
+      document.querySelectorAll('.stat-card, .table-container').forEach(function(el, index) {
+        setTimeout(function() {
+          el.classList.add('show');
+        }, index * 100);
+      });
+    }, 200);
+    
+    document.querySelectorAll('.action-btn.view-details').forEach(btn => {
+      btn.addEventListener('click', function() {
+        console.log('View details button clicked');
+        try {
+          const paymentId = this.getAttribute('data-payment-id');
+          console.log('Payment ID:', paymentId);
+          
+          const row = this.closest('tr');
+          const orderId = row.querySelector('.order-id').textContent.trim();
+          const buyerName = row.querySelector('.buyer-name').textContent.trim();
+          const productTitle = row.querySelector('.product-title').textContent.trim();
+          const amount = row.querySelector('.amount').textContent.trim();
+          const statusBadge = row.querySelector('.status-badge');
+          const status = statusBadge.textContent.trim();
+          const statusClass = statusBadge.classList.contains('bg-success') ? 'bg-success' : 
+                             statusBadge.classList.contains('bg-danger') ? 'bg-danger' : 'bg-warning';
+          const date = row.querySelector('.transaction-date').textContent.trim();
+          
+          console.log('Data extracted from row:', { orderId, buyerName, productTitle, amount, status, date });
+          
+          const modal = document.getElementById('transactionModal');
+          if (!modal) {
+            console.error('Transaction modal element not found');
+            return;
+          }
+          modal.dataset.currentOrderId = orderId;
+          
+          function safeSetTextContent(id, text) {
+            const element = document.getElementById(id);
+            if (element) {
+              element.textContent = text || 'N/A';
+            } else {
+              console.warn(`Element with id ${id} not found`);
+            }
+          }
+          
+          function safeSetHTML(id, html) {
+            const element = document.getElementById(id);
+            if (element) {
+              element.innerHTML = html || '';
+            } else {
+              console.warn(`Element with id ${id} not found`);
+            }
+          }
+          
+          const getDataAttribute = (selector, attribute) => {
+            const element = document.querySelector(selector);
+            return element ? element.getAttribute(attribute) : null;
+          };
+          
+          const productData = {
+            brand: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="brand"]`, 'data-value') || 'Honda',
+            model: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="model"]`, 'data-value') || productTitle,
+            year: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="year"]`, 'data-value') || '2020',
+            engine_number: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="engine_number"]`, 'data-value') || 'N/A',
+            engine_size: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="engine_size"]`, 'data-value') || 'N/A',
+            color: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="color"]`, 'data-value') || 'Black',
+            condition: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="condition"]`, 'data-value') || 'Good',
+            chassis: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="chassis"]`, 'data-value') || 'N/A',
+            number_plate: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="number_plate"]`, 'data-value') || 'N/A',
+            price: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="price"]`, 'data-value') || 'N/A',
+            location: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="location"]`, 'data-value') || 'N/A',
+            previous_owners: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="previous_owners"]`, 'data-value') || 'N/A',
+            kilometer_ridden: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="kilometer_ridden"]`, 'data-value') || 'N/A',
+          };
+          
+          // Get seller data
+          const sellerData = {
+            name: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="seller_name"]`, 'data-value') || 'Seller',
+            location: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="seller_location"]`, 'data-value') || 'Not provided',
+            email: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="seller_email"]`, 'data-value') || 'Not provided',
+            contact: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="seller_contact"]`, 'data-value') || 'Not provided',
+          };
+          
+          // Get buyer data
+          const buyerData = {
+            name: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="buyer_name"]`, 'data-value') || buyerName,
+            email: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="buyer_email"]`, 'data-value') || 'Not provided',
+            contact: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="buyer_contact"]`, 'data-value') || 'Not provided',
+            location: getDataAttribute(`[data-payment-id="${paymentId}"][data-field="buyer_location"]`, 'data-value') || 'Not provided',
+          };
+          
+          // Transaction details
+          safeSetTextContent('transaction-order-id', orderId);
+          safeSetTextContent('transaction-date', date);
+          safeSetTextContent('transaction-amount', amount);
+          const paymentIdValue = getDataAttribute(`[data-payment-id="${paymentId}"][data-field="payment_id"]`, 'data-value') || 'KH-' + orderId;
+          safeSetTextContent('transaction-payment-id', paymentIdValue);
+          safeSetTextContent('transaction-ref-id', paymentIdValue);
+          safeSetTextContent('transaction-payment-method', 'Khalti');
+          
+          const statusElement = document.getElementById('transaction-status');
+          if (statusElement) {
+            statusElement.textContent = status;
+            statusElement.className = ''; 
+            statusElement.classList.add('badge', statusClass);
+          } else {
+            console.warn('Status element not found');
+          }
+          
+          // Product details
+          safeSetTextContent('transaction-product', productTitle);
+          safeSetTextContent('product-brand', productData.brand);
+          safeSetTextContent('product-model', productData.model);
+          safeSetTextContent('product-year', productData.year);
+          safeSetTextContent('product-engine-number', productData.engine_number);
+          safeSetTextContent('product-engine-size', productData.engine_size);
+          safeSetTextContent('product-color', productData.color);
+          safeSetTextContent('product-condition', productData.condition);
+          safeSetTextContent('product-chassis', productData.chassis);
+          safeSetTextContent('product-number-plate', productData.number_plate);
+          safeSetTextContent('product-previous-owners', productData.previous_owners);
+          safeSetTextContent('product-price', productData.price);
+          safeSetTextContent('product-location', productData.location);
+          safeSetTextContent('product-kilometer-ridden', productData.kilometer_ridden);
+          
+          // Seller details
+          safeSetTextContent('seller-name', sellerData.name);
+          safeSetTextContent('seller-email', sellerData.email);
+          safeSetTextContent('seller-contact', sellerData.contact);
+          safeSetTextContent('seller-location', sellerData.location);
+          
+          // Buyer details
+          safeSetTextContent('transaction-buyer', buyerData.name);
+          safeSetTextContent('buyer-email', buyerData.email);
+          safeSetTextContent('buyer-contact', buyerData.contact);
+          safeSetTextContent('buyer-location', buyerData.location);
+          
+          const alertContainer = document.getElementById('transaction-status-alert');
+          if (alertContainer) {
+            if (status.includes('Completed')) {
+              alertContainer.innerHTML = '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i> This transaction has been completed successfully on ' + date + '.</div>';
+            } else if (status.includes('Failed')) {
+              alertContainer.innerHTML = '<div class="alert alert-danger"><i class="fas fa-times-circle me-2"></i> This transaction has failed. Reason: Payment gateway error. Last attempted on ' + date + '.</div>';
+            } else {
+              alertContainer.innerHTML = '<div class="alert alert-warning"><i class="fas fa-clock me-2"></i> This transaction is pending confirmation since ' + date + '. Payment is awaiting verification.</div>';
+            }
+          } else {
+            console.warn('Alert container element not found');
+          }
+          
+          console.log('Showing transaction modal');
+          
+          const transactionModal = new bootstrap.Modal(document.getElementById('transactionModal'));
+          transactionModal.show();
+          
+        } catch (error) {
+          console.error('Error in view details button click handler:', error);
+          alert('There was an error displaying transaction details. Please check the console for more information.');
+        }
+      });
+    });
+    
+    // download invoice 
+    document.querySelectorAll('.action-btn.download-invoice').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const orderId = this.closest('tr').querySelector('.order-id').textContent.trim();
+        downloadInvoice(orderId);
+      });
+    });
+    
+    document.getElementById('modal-download-invoice').addEventListener('click', function() {
+      const orderId = document.getElementById('transaction-order-id').textContent.trim();
+      downloadInvoice(orderId);
+    });
+    
+    document.getElementById('purchaseSearch').addEventListener('keyup', function() {
+      const searchTerm = this.value.toLowerCase();
+      filterTransactions(searchTerm);
+    });
+    
+    document.getElementById('filterButton').addEventListener('click', function() {
+      alert('Filter options will be displayed here');
+    });
+    
+    document.getElementById('exportButton').addEventListener('click', function() {
+      alert('Transactions will be exported');
+    });
+    
+    function downloadInvoice(orderId) {
+      const url = `/payment/sales-report/${orderId}/`;
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Invoice-${orderId}.pdf`);
+      link.setAttribute('target', '_blank');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    
+    function filterTransactions(term) {
+      const rows = document.querySelectorAll('.transaction-table tbody tr');
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        if(text.includes(term)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}
+
+{% block messages %}
+{% endblock messages %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="page-title"><i class="fas fa-shopping-cart me-2"></i>Bike Purchases</h2>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4 col-md-6 col-12 d-flex">
+        <div class="stat-card flex-fill text-center p-4 shadow-sm rounded-4 bg-white position-relative h-100">
+            <div class="stat-icon mb-3 mx-auto bg-primary bg-gradient text-white d-flex align-items-center justify-content-center rounded-circle" style="width:60px;height:60px;font-size:2rem;">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-content mb-3">
+                <h5 class="fw-bold mb-1">Total Purchases</h5>
+                <div class="fs-3 fw-bold text-dark">{{ total_purchases }}</div>
+            </div>
+        </div>
+    </div>
+    
+    
+    <div class="col-lg-4 col-md-6 col-12 d-flex">
+        <div class="stat-card flex-fill text-center p-4 shadow-sm rounded-4 bg-white position-relative h-100">
+            <div class="stat-icon mb-3 mx-auto bg-success bg-gradient text-white d-flex align-items-center justify-content-center rounded-circle" style="width:60px;height:60px;font-size:2rem;">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-content mb-3">
+                <h5 class="fw-bold mb-1">Total Revenue</h5>
+                <div class="fs-3 fw-bold text-dark">Rs. {{ total_revenue|floatformat:2 }}</div>
+            </div>
+            
+        </div>
+    </div>
+    
+    
+    <div class="col-lg-4 col-md-12 col-12 d-flex">
+        <div class="stat-card flex-fill text-center p-4 shadow-sm rounded-4 bg-white position-relative h-100">
+             <div class="stat-icon mb-3 mx-auto bg-info bg-gradient text-white d-flex align-items-center justify-content-center rounded-circle" style="width:60px;height:60px;font-size:2rem;">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="stat-content mb-3">
+                <h5 class="fw-bold mb-1">Payment Analytics</h5>
+                <div class="payment-methods mt-3">
+                    <h6 class="text-muted">Payment Methods:</h6>
+                     <div class="d-flex justify-content-center align-items-center">
+                                    
+                        <img src="{% static 'proj/images/khaltilogo.png' %}" alt="Khalti" style="width: 40px; height: auto; margin-right: 10px;">
+                        <span class="fw-bold">Khalti</span>
+                    </div>
+                </div>
+                
+                </div>
+                
+               </div>
+    </div>
+</div>
+
+
+    
+
+<!-- All Purchases -->
+<div class="row mt-4" id="detailed-stats">
+    <div class="col-12">
+        <div class="table-container card-hover">
+            <div class="card-header-custom">
+                <h3><i class="fas fa-shopping-basket me-2 text-indigo"></i>All Bike Purchases</h3>
+                <div class="card-actions">
+                    <span class="badge bg-soft-primary me-2">{{ bike_payments|length }} transactions</span>
+                </div>
+            </div>
+            
+            {% if bike_payments %}
+            <div class="table-responsive">
+                <table class="table table-hover custom-table transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Buyer</th>
+                            <th>Product</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment Method</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in bike_payments %}
+                        <tr>
+                            <td>
+                                <span class="order-id">{{ payment.purchase_order_id }}</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-soft-primary text-primary me-2">
+                                        {% with buyer_customer=payment.buyer.customers.first %}
+                                            {% if buyer_customer and buyer_customer.name %}
+                                                {{ buyer_customer.name|slice:":1"|upper }}
+                                            {% else %}
+                                                {{ payment.buyer.username|slice:":1"|upper }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                    <span class="buyer-name">
+                                        {% with buyer_customer=payment.buyer.customers.first %}
+                                            {% if buyer_customer and buyer_customer.name %}
+                                                {{ buyer_customer.name }}
+                                            {% else %}
+                                                {{ payment.buyer.username }}
+                                            {% endif %}
+                                        {% endwith %}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="product-title">{{ payment.product.title }}</td>
+                            <td><strong class="amount">₹{{ payment.amount }}</strong></td>
+                            <td>
+                                <span class="badge {% if payment.status == 'Completed' %}bg-success{% elif payment.status == 'Failed' %}bg-danger{% else %}bg-warning{% endif %} status-badge">
+                                    <i class="fas {% if payment.status == 'Completed' %}fa-check-circle{% elif payment.status == 'Failed' %}fa-times-circle{% else %}fa-clock{% endif %} me-1"></i>
+                                    {{ payment.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="payment-method">
+                                    
+                                    <img src="{% static 'proj/images/khaltilogo.png' %}" alt="Khalti" width="20" height="20" style="vertical-align: middle; margin-right: 5px;">
+                                    Khalti
+                                </div>
+                            </td>
+                            <td class="transaction-date">{{ payment.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <div class="actions">
+                                    <button class="btn btn-sm btn-light-primary action-btn view-details" title="View details" data-payment-id="{{ payment.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    
+                                    
+                                    <div class="d-none">
+                                        <!-- Product details -->
+                                        <span data-payment-id="{{ payment.id }}" data-field="brand" data-value="{{ payment.product.bike_brand|default:'Honda' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="model" data-value="{{ payment.product.model|default:payment.product.title }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="year" data-value="{{ payment.product.made_year|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="engine_number" data-value="{{ payment.product.engine_number|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="engine_size" data-value="{{ payment.product.engine_size|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="color" data-value="{{ payment.product.color|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="condition" data-value="{{ payment.product.condition|default:'Good' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="chassis" data-value="{{ payment.product.chassis_number|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="number_plate" data-value="{{ payment.product.number_plate|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="price" data-value="₹{{ payment.product.price|floatformat:2|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="location" data-value="{{ payment.product.location|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="previous_owners" data-value="{{ payment.product.previous_owners|default:'N/A' }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="kilometer_ridden" data-value="{{ payment.product.kilometers|default:'N/A' }} km"></span>
+                                       
+                                        
+                                        <
+                                        <span data-payment-id="{{ payment.id }}" data-field="seller_name" data-value="{{ payment.product.seller_name }}"></span>
+                                        <span data-payment-id="{{ payment.id }}" data-field="seller_location" data-value="{{ payment.product.location }}"></span>
+                                        
+                                        {% with seller_customer=payment.product.sellerinfo_set.first %}
+                                            {% if seller_customer %}
+                                                <span data-payment-id="{{ payment.id }}" data-field="seller_email" data-value="{{ seller_customer.email }}"></span>
+                                                <span data-payment-id="{{ payment.id }}" data-field="seller_contact" data-value="{{ seller_customer.phone }}"></span>
+                                            {% else %}
+                                                <span data-payment-id="{{ payment.id }}" data-field="seller_email" data-value="Not provided"></span>
+                                                <span data-payment-id="{{ payment.id }}" data-field="seller_contact" data-value="Not provided"></span>
+                                            {% endif %}
+                                        {% endwith %}
+                                        
+                                       
+                                        {% with buyer_customer=payment.buyer.customers.first %}
+                                            {% if buyer_customer and buyer_customer.name %}
+                                                <span data-payment-id="{{ payment.id }}" data-field="buyer_name" data-value="{{ buyer_customer.name }}"></span>
+                                            {% else %}
+                                                <span data-payment-id="{{ payment.id }}" data-field="buyer_name" data-value="{{ payment.buyer.username }}"></span>
+                                            {% endif %}
+                                        {% endwith %}
+                                        <span data-payment-id="{{ payment.id }}" data-field="buyer_email" data-value="{{ payment.buyer.email }}"></span>
+                                        
+                                        {% with buyer_customer=payment.buyer.customers.first %}
+                                            {% if buyer_customer %}
+                                                <span data-payment-id="{{ payment.id }}" data-field="buyer_contact" data-value="{{ buyer_customer.mobile }}"></span>
+                                                <span data-payment-id="{{ payment.id }}" data-field="buyer_location" data-value="{{ buyer_customer.city }}{% if buyer_customer.city and buyer_customer.state %}, {% endif %}{{ buyer_customer.state }}"></span>
+                                            {% else %}
+                                                <span data-payment-id="{{ payment.id }}" data-field="buyer_contact" data-value="Not provided"></span>
+                                                <span data-payment-id="{{ payment.id }}" data-field="buyer_location" data-value="Not provided"></span>
+                                            {% endif %}
+                                        {% endwith %}
+                                        
+                                        <!-- Payment details -->
+                                        <span data-payment-id="{{ payment.id }}" data-field="payment_id" data-value="KH-{{ payment.purchase_order_id }}"></span>
+                                    </div>
+                                    <button class="btn btn-sm btn-light-success action-btn download-invoice" title="Download invoice">
+                                        <i class="fas fa-file-invoice"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination-container d-flex justify-content-between align-items-center p-3">
+                <div class="showing-entries">
+                    Showing <strong>{{ bike_payments.start_index }}-{{ bike_payments.end_index }}</strong> of <strong>{{ bike_payments.paginator.count }}</strong> entries
+                </div>
+                <nav aria-label="Transaction pagination">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item{% if not bike_payments.has_previous %} disabled{% endif %}">
+                            <a class="page-link" {% if bike_payments.has_previous %}href="?page={{ bike_payments.previous_page_number }}"{% endif %} tabindex="-1" aria-disabled="{% if not bike_payments.has_previous %}true{% else %}false{% endif %}"><i class="fas fa-chevron-left"></i></a>
+                        </li>
+                        {% for page_number in bike_payments.paginator.page_range %}
+                            <li class="page-item{% if page_number == bike_payments.number %} active{% endif %}" {% if page_number == bike_payments.number %}aria-current="page"{% endif %}>
+                                <a class="page-link" href="?page={{ page_number }}">{{ page_number }}</a>
+                            </li>
+                        {% endfor %}
+                        <li class="page-item{% if not bike_payments.has_next %} disabled{% endif %}">
+                            <a class="page-link" {% if bike_payments.has_next %}href="?page={{ bike_payments.next_page_number }}"{% endif %} aria-disabled="{% if not bike_payments.has_next %}true{% else %}false{% endif %}"><i class="fas fa-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <h5>No purchases yet</h5>
+                <p>Bike purchases will appear here</p>
+                <button class="btn btn-primary mt-2">
+                    <i class="fas fa-plus me-2"></i> Add test transaction
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Details Modal -->
+<div class="modal fade" id="transactionModal" tabindex="-1" aria-labelledby="transactionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title" id="transactionModalLabel">Transaction Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Transaction Summary Card -->
+                <div class="card bg-light mb-4 border-0">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-4 text-center mb-3 mb-md-0">
+                                <h4 class="mb-1" id="transaction-amount"></h4>
+                                <p class="text-muted small mb-0">Total Amount</p>
+                            </div>
+                            <div class="col-md-4 text-center border-start border-end">
+                                <p class="mb-1" id="transaction-payment-method">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20" style="vertical-align: middle; margin-right: 5px;">
+                                        <rect width="20" height="20" fill="#5C2D91" rx="3" ry="3" />
+                                        <text x="10" y="14" font-family="Arial" font-size="8" text-anchor="middle" fill="white" font-weight="bold">K</text>
+                                    </svg>
+                                    <span>Khalti</span>
+                                </p>
+                                <p class="text-muted small mb-0">Payment Method</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div id="transaction-status" class="d-inline-block mb-1"></div>
+                                <p class="text-muted small mb-0">Status</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Details -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="text-primary mb-0"><i class="fas fa-receipt me-2"></i>Transaction Details</h5>
+                            <span class="badge bg-primary">Order #<span id="transaction-order-id"></span></span>
+                        </div>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Transaction Date</label>
+                                            <p class="mb-0 fw-bold" id="transaction-date"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Payment ID</label>
+                                            <p class="mb-0 text-monospace" id="transaction-payment-id"></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Transaction Type</label>
+                                            <p class="mb-0">
+                                                <span class="badge bg-info">Bike Purchase</span>
+                                            </p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Reference</label>
+                                            <p class="mb-0" id="transaction-reference">
+                                                <span class="badge bg-light text-dark">#<span id="transaction-ref-id"></span></span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary mb-3"><i class="fas fa-motorcycle me-2"></i>Product Information</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Product Name</label>
+                                            <p class="mb-0 fw-bold" id="transaction-product"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Brand</label>
+                                            <p class="mb-0" id="product-brand"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Model</label>
+                                            <p class="mb-0" id="product-model"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Year</label>
+                                            <p class="mb-0" id="product-year"></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Engine Number</label>
+                                            <p class="mb-0" id="product-engine-number"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Engine Size</label>
+                                            <p class="mb-0" id="product-engine-size"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Chassis Number</label>
+                                            <p class="mb-0" id="product-chassis"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Number Plate</label>
+                                            <p class="mb-0" id="product-number-plate"></p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Color</label>
+                                            <p class="mb-0" id="product-color"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Condition</label>
+                                            <p class="mb-0" id="product-condition"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Kilometer Ridden</label>
+                                            <p class="mb-0" id="product-kilometer-ridden"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Previous Owners</label>
+                                            <p class="mb-0" id="product-previous-owners"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Price</label>
+                                            <p class="mb-0" id="product-price"></p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="small text-muted">Location</label>
+                                            <p class="mb-0" id="product-location"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3"><i class="fas fa-user-tag me-2"></i>Seller Information</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="small text-muted">Seller Name</label>
+                                    <p class="mb-0 fw-bold" id="seller-name"></p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small text-muted">Email</label>
+                                    <p class="mb-0" id="seller-email"></p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small text-muted">Contact Number</label>
+                                    <p class="mb-0" id="seller-contact"></p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small text-muted">Location</label>
+                                    <p class="mb-0" id="seller-location"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3"><i class="fas fa-user me-2"></i>Buyer Information</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="small text-muted">Buyer Name</label>
+                                    <p class="mb-0 fw-bold" id="transaction-buyer"></p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small text-muted">Email</label>
+                                    <p class="mb-0" id="buyer-email"></p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small text-muted">Contact Number</label>
+                                    <p class="mb-0" id="buyer-contact"></p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small text-muted">Location</label>
+                                    <p class="mb-0" id="buyer-location"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="transaction-status-alert" class="mt-4">
+                    <!-- Status alert will be inserted here dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-success" id="modal-download-invoice"><i class="fas fa-file-invoice me-2"></i>Download Invoice</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Khalti payment icon */
+    .payment-icon.khalti {
+        background-color: #5C2D91;
+        color: white;
+        width: 70px;
+        height: 70px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+    
+    /* Action buttons */
+    .action-btn {
+        cursor: pointer;
+        margin-right: 5px;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        font-size: 12px;
+        transition: all 0.2s;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    /* Transaction modal styling */
+    #transactionModal .card {
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    #transactionModal label {
+        font-size: 12px;
+        margin-bottom: 2px;
+    }
+    
+    #transactionModal p {
+        font-size: 14px;
+    }
+    
+    /* Status badge in modal */
+    #transaction-status {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+    }
+</style>
+{% endblock %} 

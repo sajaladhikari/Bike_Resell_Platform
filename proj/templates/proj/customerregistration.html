@@ -1,0 +1,255 @@
+{% extends 'proj/base.html' %}
+{% load static %}
+{% block title %}Customer Registration{% endblock title %}
+
+{% block main-content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-lg rounded-3 overflow-hidden">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-0"><i class="fas fa-user-plus me-2"></i>Create Your Account</h3>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form action="" method="post" id="registrationForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                          <label for="id_username" class="form-label fw-bold"><i class="fas fa-user text-primary me-2"></i>Username</label>
+                          <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-user"></i></span>
+                            {{ form.username }}
+                          </div>
+                          <div id="usernameError" class="text-danger small mt-1"></div>
+                          <small class="text-danger">{{form.username.errors|striptags}}</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                          <label for="id_email" class="form-label fw-bold"><i class="fas fa-envelope text-primary me-2"></i>Email</label>
+                          <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-envelope"></i></span>
+                            {{ form.email }}
+                          </div>
+                          <div id="emailError" class="text-danger small mt-1"></div>
+                          <small class="text-danger">{{form.email.errors|striptags}}</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                          <label for="id_password1" class="form-label fw-bold"><i class="fas fa-lock text-primary me-2"></i>Password</label>
+                          <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-lock"></i></span>
+                            {{ form.password1 }}
+                            <button class="btn btn-outline-primary password-toggle" type="button" onclick="togglePasswordVisibility('id_password1')">
+                              <i class="fas fa-eye" id="id_password1_icon"></i>
+                            </button>
+                          </div>
+                          <div id="passwordError" class="text-danger small mt-1"></div>
+                          <small class="text-danger">{{form.password1.errors|striptags}}</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                          <label for="id_password2" class="form-label fw-bold"><i class="fas fa-check-circle text-primary me-2"></i>Confirm Password</label>
+                          <div class="input-group">
+                            <span class="input-group-text bg-primary text-white"><i class="fas fa-check-circle"></i></span>
+                            {{ form.password2 }}
+                            <button class="btn btn-outline-primary password-toggle" type="button" onclick="togglePasswordVisibility('id_password2')">
+                              <i class="fas fa-eye" id="id_password2_icon"></i>
+                            </button>
+                          </div>
+                          <div id="password2Error" class="text-danger small mt-1"></div>
+                          <small class="text-danger">{{form.password2.errors|striptags}}</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-5">
+                          <button type="submit" class="btn btn-primary btn-lg py-3 fw-bold"><i class="fas fa-user-plus me-2"></i>Create Account</button>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <span class="text-muted">Already have an account?</span> 
+                            <a href="{% url 'main:login' %}" class="text-primary fw-bold">Login Now <i class="fas fa-sign-in-alt ms-1"></i></a>
+                        </div>
+                        
+                        {% if form.non_field_errors %}
+                            {% for error in form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i> {{error}}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        {% if messages %}
+                            {% for msg in messages%}
+                            <div class="alert alert-{{msg.tags}} alert-dismissible fade show mt-3" role="alert">
+                                {% if msg.tags == 'success' %}<i class="fas fa-check-circle me-2"></i>{% else %}<i class="fas fa-info-circle me-2"></i>{% endif %}
+                                {{msg}}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                        {% endif %}
+                    </form>
+                    
+                    <div class="mt-4 text-center text-muted small">
+                        <p>By creating an account, you agree to our <a href="{% url 'main:terms' %}" class="text-primary">Terms of Service</a> and <a href="{% url 'main:privacy' %}" class="text-primary">Privacy Policy</a>.</p>
+                    </div>
+                </div>
+                <div class="card-footer bg-light py-3 text-center">
+                    <img src="{% static 'proj/images/logo.png' %}" alt="Resale Logo" height="40">
+                    <p class="text-muted mb-0 small mt-2">Join our community of bike enthusiasts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        transition: transform 0.3s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    .input-group-text {
+        width: 40px;
+        justify-content: center;
+    }
+    .form-control:focus {
+        box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+         border-color: var(--bs-primary);
+    }
+    .invalid-feedback {
+        display: block;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const usernameInput = document.getElementById('id_username');
+    const emailInput = document.getElementById('id_email');
+    const passwordInput = document.getElementById('id_password1');
+    const password2Input = document.getElementById('id_password2');
+    
+    
+    const usernameError = document.getElementById('usernameError');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const password2Error = document.getElementById('password2Error');
+    
+    // Regex patterns (must match those in forms.py)
+    const USERNAME_PATTERN = /^[a-zA-Z0-9_]{4,20}$/;
+    const EMAIL_PATTERN = /^[a-zA-Z][a-zA-Z0-9._%+-]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+    
+    // Username validation
+    usernameInput.addEventListener('input', function() {
+        const username = this.value.trim();
+        usernameError.textContent = '';
+        
+        if (username === '') return;
+        
+        if (!USERNAME_PATTERN.test(username)) {
+            usernameError.textContent = 'Username must be 4-20 characters and contain only letters, numbers, and underscores.';
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+    
+    // Email validation
+    emailInput.addEventListener('input', function() {
+        const email = this.value.trim();
+        emailError.textContent = '';
+        
+        if (email === '') return;
+        
+        if (!EMAIL_PATTERN.test(email)) {
+            emailError.textContent = 'Email must start with a letter and be a valid email address.';
+            this.classList.add('is-invalid');
+        } else {
+            // Check for disposable email domains
+            const domain = email.split('@')[1];
+            const disposableDomains = [
+                'mailinator.com', 'tempmail.com', 'temp-mail.org', 'guerrillamail.com',
+                'throwawaymail.com', 'yopmail.com', 'getnada.com', 'mailnesia.com',
+                'dispostable.com', '10minutemail.com', 'trashmail.com', 'emailondeck.com'
+            ];
+            
+            if (domain && disposableDomains.includes(domain.toLowerCase())) {
+                emailError.textContent = 'Disposable email addresses are not allowed.';
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        }
+    });
+    
+    // Password validation
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        passwordError.textContent = '';
+        
+        if (password === '') return;
+        
+        if (!PASSWORD_PATTERN.test(password)) {
+            passwordError.textContent = 'Password must be at least 8 characters and include a letter, a number, and a special character.';
+            this.classList.add('is-invalid');
+        } else {
+            // Check for common passwords
+            const commonPasswords = ['password', 'admin', '12345678', 'qwerty', 'letmein'];
+            if (commonPasswords.includes(password.toLowerCase())) {
+                passwordError.textContent = 'This password is too common. Please choose a stronger password.';
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+                
+                // Also validate password2 if it has a value
+                if (password2Input.value) {
+                    validatePassword2();
+                }
+            }
+        }
+    });
+    
+    // Confirm Password validation
+    function validatePassword2() {
+        const password = passwordInput.value;
+        const password2 = password2Input.value;
+        password2Error.textContent = '';
+        
+        if (password2 === '') return;
+        
+        if (password !== password2) {
+            password2Error.textContent = 'Passwords do not match.';
+            password2Input.classList.add('is-invalid');
+        } else {
+            password2Input.classList.remove('is-invalid');
+            password2Input.classList.add('is-valid');
+        }
+    }
+    
+    password2Input.addEventListener('input', validatePassword2);
+});
+</script>
+
+<!-- Password visibility toggle script -->
+<script>
+function togglePasswordVisibility(inputId) {
+  const passwordInput = document.getElementById(inputId);
+  const icon = document.getElementById(inputId + '_icon');
+  
+  if (passwordInput.type === 'password') {
+    passwordInput.type = 'text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash');
+  } else {
+    passwordInput.type = 'password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye');
+  }
+}
+</script>
+
+{% endblock main-content %}

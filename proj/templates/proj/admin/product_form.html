@@ -1,0 +1,464 @@
+{% extends 'proj/admin/base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.id %}Edit{% else %}Add{% endif %} Product{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{% if form.instance.id %}Edit{% else %}Add New{% endif %} Product</h2>
+    <a href="{% url 'admin:admin_product_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Products
+    </a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                {{ error }}
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.title.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Enter a descriptive title for the bike.</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.price.id_for_label }}" class="form-label">Price <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rs</span>
+                            {{ form.price }}
+                        </div>
+                        {% if form.price.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.price.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Enter the price in rupees.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.brand.id_for_label }}" class="form-label">Brand <span class="text-danger">*</span></label>
+                        {{ form.brand }}
+                        {% if form.brand.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.brand.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.made_year.id_for_label }}" class="form-label">Year <span class="text-danger">*</span></label>
+                        {{ form.made_year }}
+                        {% if form.made_year.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.made_year.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="id_condition" class="form-label">Condition <span class="text-danger">*</span></label>
+                        <select name="condition" id="id_condition" class="form-select">
+                            <option value="">Select Condition</option>
+                            <option value="Like New" {% if form.instance.condition == 'Like New' %}selected="selected"{% endif %}>Like New</option>
+                            <option value="Excellent" {% if form.instance.condition == 'Excellent' %}selected="selected"{% endif %}>Excellent</option>
+                            <option value="Good" {% if form.instance.condition == 'Good' %}selected="selected"{% endif %}>Good</option>
+                            <option value="Fair" {% if form.instance.condition == 'Fair' %}selected="selected"{% endif %}>Fair</option>
+                            <option value="Poor" {% if form.instance.condition == 'Poor' %}selected="selected"{% endif %}>Poor</option>
+                        </select>
+                        {% if form.condition.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.condition.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">Seller selected: {{ form.instance.condition }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.kilometers.id_for_label }}" class="form-label">Kilometers <span class="text-danger">*</span></label>
+                        {{ form.kilometers }}
+                        {% if form.kilometers.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.kilometers.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.engine_size.id_for_label }}" class="form-label">Engine Size <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            {{ form.engine_size }}
+                            <span class="input-group-text">cc</span>
+                        </div>
+                        {% if form.engine_size.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.engine_size.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.color.id_for_label }}" class="form-label">Vehicle Color <span class="text-danger">*</span></label>
+                        {{ form.color }}
+                        {% if form.color.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.color.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.engine_number.id_for_label }}" class="form-label">Engine Number <span class="text-danger">*</span></label>
+                        {{ form.engine_number }}
+                        {% if form.engine_number.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.engine_number.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.chassis_number.id_for_label }}" class="form-label">Chassis Number <span class="text-danger">*</span></label>
+                        {{ form.chassis_number }}
+                        {% if form.chassis_number.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.chassis_number.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="id_number_plate" class="form-label">Number Plate <span class="text-danger">*</span></label>
+                        <input type="text" name="number_plate" id="id_number_plate" class="form-control"  value="{% if form.instance.number_plate %}{{ form.instance.number_plate }}{% endif %}">
+                        {% if form.number_plate.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.number_plate.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                       
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="id_previous_owners" class="form-label">Previous Owners <span class="text-danger">*</span></label>
+                        <input type="number" name="previous_owners" id="id_previous_owners" class="form-control" min="0" placeholder="e.g., 1" value="{% if form.instance.previous_owners %}{{ form.instance.previous_owners }}{% else %}0{% endif %}">
+                        {% if form.previous_owners.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.previous_owners.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">Status <span class="text-danger">*</span></label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.status.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.location.id_for_label }}" class="form-label">Location <span class="text-danger">*</span></label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.location.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">City, State</div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="{{ form.seller_name.id_for_label }}" class="form-label">Seller Name <span class="text-danger">*</span></label>
+                        {{ form.seller_name }}
+                        {% if form.seller_name.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.seller_name.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.product_image.id_for_label }}" class="form-label">Product Image <span class="text-danger">*</span></label>
+                        {% if form.instance.product_image %}
+                        <div class="mb-2">
+                            <img src="{{ form.instance.product_image.url }}" alt="Current Image" class="img-thumbnail" style="max-height: 100px;">
+                        </div>
+                        {% endif %}
+                        <input type="file" name="{{ form.product_image.name }}" id="{{ form.product_image.id_for_label }}" class="form-control" {% if not form.instance.id %}required{% endif %}>
+                        {% if form.product_image.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.product_image.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.bluebook_page2.id_for_label }}" class="form-label">Bluebook Page 2</label>
+                        {% if form.instance.bluebook_page2 %}
+                        <div class="mb-2">
+                            <img src="{{ form.instance.bluebook_page2.url }}" alt="Current Bluebook Page 2" class="img-thumbnail" style="max-height: 100px;">
+                        </div>
+                        {% endif %}
+                        <input type="file" name="{{ form.bluebook_page2.name }}" id="{{ form.bluebook_page2.id_for_label }}" class="form-control">
+                        {% if form.bluebook_page2.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.bluebook_page2.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label for="{{ form.bluebook_page9.id_for_label }}" class="form-label">Bluebook Page 9</label>
+                        {% if form.instance.bluebook_page9 %}
+                        <div class="mb-2">
+                            <img src="{{ form.instance.bluebook_page9.url }}" alt="Current Bluebook Page 9" class="img-thumbnail" style="max-height: 100px;">
+                        </div>
+                        {% endif %}
+                        <input type="file" name="{{ form.bluebook_page9.name }}" id="{{ form.bluebook_page9.id_for_label }}" class="form-control">
+                        {% if form.bluebook_page9.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.bluebook_page9.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-end mt-4">
+                <a href="{% url 'admin:admin_product_list' %}" class="btn btn-light me-2">Cancel</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save me-2"></i>{% if form.instance.id %}Update{% else %}Save{% endif %} Product
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function(e) {
+        
+        document.querySelectorAll('input[type="file"]').forEach(function(input) {
+            input.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    var reader = new FileReader();
+                    var preview = document.getElementById(this.id + '_preview');
+                    
+                    if (preview) {
+                        reader.onload = function(e) {
+                            preview.src = e.target.result;
+                            preview.style.display = 'block';
+                        }
+                        
+                        reader.readAsDataURL(this.files[0]);
+                    }
+                }
+            });
+        });
+        
+        // eng num chassis num num plate unique validation
+        const uniqueFields = [
+            { id: 'id_engine_number', name: 'engine_number', label: 'Engine Number' },
+            { id: 'id_chassis_number', name: 'chassis_number', label: 'Chassis Number' },
+            { id: 'id_number_plate', name: 'number_plate', label: 'Number Plate' }
+        ];
+
+       
+        const currentProductId = "{{ form.instance.id|default:'0' }}";
+
+        
+        uniqueFields.forEach(field => {
+            const inputElement = document.getElementById(field.id);
+            if (inputElement) {
+                
+                inputElement.addEventListener('blur', function() {
+                    validateUniqueField(inputElement, field.name, field.label);
+                });
+            }
+        });
+
+        
+        function validateUniqueField(inputElement, fieldName, fieldLabel) {
+            const value = inputElement.value.trim();
+            if (!value) return; // Skip empty values
+
+            
+            let feedbackId = `${inputElement.id}_feedback`;
+            let feedbackElement = document.getElementById(feedbackId);
+            
+            if (!feedbackElement) {
+               
+                feedbackElement = document.createElement('div');
+                feedbackElement.id = feedbackId;
+                feedbackElement.classList.add('unique-feedback', 'mt-2');
+                
+                
+                if (inputElement.parentNode) {
+                    inputElement.parentNode.insertBefore(feedbackElement, inputElement.nextSibling);
+                }
+            }
+
+           
+            feedbackElement.innerHTML = '<div class="text-muted"><i class="fas fa-spinner fa-spin"></i> Checking...</div>';
+
+            
+            fetch(`/check-unique-field/?field=${fieldName}&value=${encodeURIComponent(value)}&exclude_id=${currentProductId}`, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                   
+                    const productInfo = data.product_info;
+                    
+                    
+                    const errorMessage = `
+                        <div class="alert alert-danger mt-1 p-2">
+                            <strong>This ${fieldLabel.toLowerCase()} is already registered!</strong><br>
+                            A bike with brand '${productInfo.brand}' and model '${productInfo.model}' 
+                            is already using this ${fieldLabel.toLowerCase()}.<br>
+                            Each bike must have a unique ${fieldLabel.toLowerCase()}.
+                        </div>`;
+                    
+                    feedbackElement.innerHTML = errorMessage;
+                    inputElement.classList.add('is-invalid');
+                    inputElement.style.borderColor = '#dc3545';
+                    inputElement.style.boxShadow = '0 0 0 0.2rem rgba(220, 53, 69, 0.25)';
+                    
+                    
+                    feedbackElement.style.display = 'block';
+                } else {
+                    
+                    feedbackElement.innerHTML = `<div class="alert alert-success mt-1 p-2">✓ ${fieldLabel} is available and valid</div>`;
+                    inputElement.classList.remove('is-invalid');
+                    inputElement.classList.add('is-valid');
+                    inputElement.style.borderColor = '#28a745';
+                    inputElement.style.boxShadow = '0 0 0 0.2rem rgba(40, 167, 69, 0.25)';
+                }
+            })
+            .catch(error => {
+                console.error('Error checking uniqueness:', error);
+                feedbackElement.innerHTML = '<small class="text-warning">Could not verify uniqueness</small>';
+            });
+        }
+
+        
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(event) {
+            
+            const invalidFields = form.querySelectorAll('.is-invalid');
+            if (invalidFields.length > 0) {
+                event.preventDefault();
+                alert('Please fix the errors in the form before submitting.');
+                invalidFields[0].focus();
+            }
+        });
+    });
+</script>
+{% endblock %}

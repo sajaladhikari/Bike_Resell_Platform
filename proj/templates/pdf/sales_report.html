@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sales Report</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #333;
+      line-height: 1.4;
+      font-size: 12px;
+    }
+    
+    .company-name {
+      text-align: center;
+      font-size: 18px;
+      color: #3498db;
+      margin-bottom: 5px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .header-left h1 {
+      font-size: 16px;
+      color: #3498db;
+      margin: 0;
+    }
+    .generated-date {
+      font-size: 11px;
+      color: #555;
+    }
+    table.layout-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+    }
+    table.layout-table td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      vertical-align: top;
+    }
+    .section-title {
+      font-size: 14px;
+      color: #3498db;
+      margin: 5px 0;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 3px;
+    }
+    .field {
+      margin-bottom: 5px;
+    }
+    .field strong {
+      display: inline-block;
+      width: 100px;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.2em 0.4em;
+      font-size: 0.7em;
+      font-weight: 700;
+      border-radius: 0.2rem;
+      color: #fff;
+      background-color: #28a745;
+    }
+    .signature-section {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .signature-block {
+      text-align: center;
+      flex: 1;
+    }
+    .signature-line {
+      margin-top: 30px;
+      border-top: 1px dotted #333;
+      padding-top: 3px;
+      font-size: 11px;
+      color: #555;
+    }
+    .watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      font-size: 60px;
+      color: rgba(0, 0, 0, 0.05);
+      transform: translate(-50%, -50%) rotate(-30deg);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .authorization {
+      font-size: 11px;
+      margin-top: 10px;
+      padding-top: 5px;
+      border-top: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+
+    <div class="company-name">
+      Bike Resale Pvt. Ltd.
+    </div>
+
+    <div class="header">
+      <div class="header-left">
+        <h1>Sales Transaction Report</h1>
+      </div>
+      <div class="header-right">
+        <div class="order-info">
+          <strong>Order #{{ transaction.purchase_order_id|default:"-" }}</strong>
+          <div class="generated-date">Generated On: {{ now|date:"F d, Y" }}</div>
+        </div>
+      </div>
+    </div>
+
+    <table class="layout-table">
+      <tr>
+        <td width="50%">
+          <div class="section-title">Seller Information</div>
+          <div class="field"><strong>Seller Name:</strong> {{ seller_info.full_name|default:product.seller_name|default:"-" }}</div>
+          <div class="field"><strong>Email:</strong> {{ seller_info.email|default:"-" }}</div>
+          <div class="field"><strong>Contact:</strong> {{ seller_info.phone|default:"-" }}</div>
+          <div class="field"><strong>Location:</strong> {{ product.location|default:"-" }}</div>
+        </td>
+        <td width="50%">
+          <div class="section-title">Buyer Information</div>
+          <div class="field"><strong>Buyer Name:</strong> {{ buyer_profile.name|default:buyer.get_full_name|default:buyer.username|default:"-" }}</div>
+          <div class="field"><strong>Email:</strong> {{ buyer.email|default:"-" }}</div>
+          <div class="field"><strong>Contact:</strong> {{ buyer_profile.mobile|default:"-" }}</div>
+          <div class="field"><strong>Location:</strong> {{ buyer_profile.city|default:"" }}, {{ buyer_profile.state|default:"" }}</div>
+        </td>
+      </tr>
+    </table>
+
+    <table class="layout-table">
+      <tr>
+        <td width="50%">
+          <div class="section-title">Product Information</div>
+          <div class="field"><strong>Product Name:</strong> {{ product.title|default:"-" }}</div>
+          <div class="field"><strong>Brand:</strong> {{ product.brand|default:"-" }}</div>
+          <div class="field"><strong>Year:</strong> {{ product.made_year|default:"-" }}</div>
+          <div class="field"><strong>Number Plate:</strong> {{ product.number_plate|default:"-" }}</div>
+          <div class="field"><strong>Engine Number:</strong> {{ product.engine_number|default:"-" }}</div>
+          <div class="field">
+            <strong>Chassis No:</strong> {{ product.chassis_number|default:"-" }}
+          </div>
+          <div class="field">
+            <strong>Previous Owners:</strong> {{ product.previous_owners|default:"-" }}
+          </div>
+          <div class="field"><strong>Color:</strong> {{ product.color|default:"-" }}</div>
+          <div class="field"><strong>Condition:</strong> {{ product.condition|default:"-" }}</div>
+          <div class="field"><strong>Engine Size:</strong> {{ product.engine_size|default:"-" }}</div>
+          <div class="field"><strong>Kilometers Ridden:</strong> {{ product.kilometers|default:"-" }} km</div>
+          
+        </td>
+        <td width="50%">
+          <div class="section-title">Transaction Details</div>
+          <div class="field"><strong>Transaction Date:</strong> {{ transaction.created_at|date:"F d, Y"|default:"-" }}</div>
+          <div class="field"><strong>Payment ID:</strong> KH-{{ transaction.purchase_order_id|default:"-" }}</div>
+          <div class="field"><strong>Transaction Type:</strong> Bike Purchase</div>
+          <div class="field"><strong>Reference:</strong> #KH-{{ transaction.purchase_order_id|default:"-" }}</div>
+          <div class="field"><strong>Price:</strong> Rs. {{ product.price|default:"-" }}</div>
+          
+          <div class="section-title" style="margin-top: 10px;">Signatures</div>
+          <div class="signature-section">
+            <div class="signature-block">
+              <div class="signature-line">Seller Signature</div>
+            </div>
+            <div class="signature-block">
+              <div class="signature-line">Buyer Signature</div>
+            </div>
+            <div class="signature-block">
+              <div class="signature-line">Authorized Personnel</div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="authorization">
+      This report certifies the transaction between buyer and seller for the listed vehicle. 
+      It is generated electronically and holds legal significance.
+    </div>
+  </div>
+</body>
+</html>

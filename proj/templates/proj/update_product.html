@@ -1,0 +1,293 @@
+{% extends 'proj/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Update Listing{% endblock title %}
+
+{% block main-content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <h2 class="mb-4">Update Your Bike Listing</h2>
+            
+            <!-- Validation errors notification area -->
+            <div id="validation-errors" class="alert alert-danger mb-4" style="display: none;">
+                <div class="d-flex">
+                    <div class="me-3">
+                        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <h5 class="alert-heading">Unable to Update Your Bike Listing</h5>
+                        <p>We found the following issues with your submission:</p>
+                        <ul id="error-list"></ul>
+                        <p class="mb-0">Please update the highlighted fields to continue.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Current product image display -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Current Product Image
+                        </div>
+                        <div class="card-body text-center">
+                            {% if product.product_image %}
+                                <img src="{{ product.product_image.url }}" class="img-fluid" style="max-height: 200px;" alt="{{ product.title }}">
+                            {% else %}
+                                <div class="bg-light p-5 text-center">
+                                    <i class="fas fa-image fa-3x text-muted"></i>
+                                    <p class="mt-2">No image available</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if product.bluebook_page2 or product.bluebook_page9 %}
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Current Documents
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% if product.bluebook_page2 %}
+                                <div class="col-6">
+                                    <p>Bluebook Page 2:</p>
+                                    <img src="{{ product.bluebook_page2.url }}" class="img-fluid" style="max-height: 100px;" alt="Bluebook Page 2">
+                                </div>
+                                {% endif %}
+                                
+                                {% if product.bluebook_page9 %}
+                                <div class="col-6">
+                                    <p>Bluebook Page 9:</p>
+                                    <img src="{{ product.bluebook_page9.url }}" class="img-fluid" style="max-height: 100px;" alt="Bluebook Page 9">
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Update form -->
+            <form method="post" enctype="multipart/form-data" id="updateProductForm" action="{% url 'main:update_product' product.id %}">
+                {% csrf_token %}
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label for="{{ form.brand.id_for_label }}" class="form-label">Brand <span class="text-danger">*</span></label>
+                            {% render_field form.brand class="form-control" placeholder="e.g., Honda, Yamaha, etc." required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.model.id_for_label }}" class="form-label">Model <span class="text-danger">*</span></label>
+                            {% render_field form.model class="form-control" placeholder="e.g., CB Hornet, MT-15, etc." required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.made_year.id_for_label }}" class="form-label">Manufacture Year <span class="text-danger">*</span></label>
+                            {% render_field form.made_year class="form-control" placeholder="e.g., 2018" required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.kilometers.id_for_label }}" class="form-label">Kilometers Driven <span class="text-danger">*</span></label>
+                            {% render_field form.kilometers class="form-control" placeholder="e.g., 15000" required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.engine_size.id_for_label }}" class="form-label">Engine Size <span class="text-danger">*</span></label>
+                            {% render_field form.engine_size class="form-control" placeholder="e.g., 150cc, 200cc, etc." required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.engine_number.id_for_label }}" class="form-label">Engine Number <span class="text-danger">*</span></label>
+                            {% render_field form.engine_number class="form-control" placeholder="e.g., EN12345678" required="required" %}
+                            {% if form.engine_number.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.engine_number.errors }}
+                            </div>
+                            {% endif %}
+                            <div id="engine_number_error" class="invalid-feedback d-block" style="display: none;"></div>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.chassis_number.id_for_label }}" class="form-label">Chassis Number <span class="text-danger">*</span></label>
+                            {% render_field form.chassis_number class="form-control" placeholder="e.g., CH12345678" required="required" %}
+                            {% if form.chassis_number.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.chassis_number.errors }}
+                            </div>
+                            {% endif %}
+                            <div id="chassis_number_error" class="invalid-feedback d-block" style="display: none;"></div>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.color.id_for_label }}" class="form-label">Vehicle Color <span class="text-danger">*</span></label>
+                            {% render_field form.color class="form-control" placeholder="e.g., Red, Black, Blue" required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.number_plate.id_for_label }}" class="form-label">Number Plate <span class="text-danger">*</span></label>
+                            {% render_field form.number_plate class="form-control" placeholder="e.g., BA 12 PA 1234" required="required" %}
+                            {% if form.number_plate.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.number_plate.errors }}
+                            </div>
+                            {% endif %}
+                            <div id="number_plate_error" class="invalid-feedback d-block" style="display: none;"></div>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.previous_owners.id_for_label }}" class="form-label">Number of Previous Owners <span class="text-danger">*</span></label>
+                            {% render_field form.previous_owners class="form-control" placeholder="e.g., 1" min="0" required="required" %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label for="{{ form.condition.id_for_label }}" class="form-label">Condition <span class="text-danger">*</span></label>
+                            {% render_field form.condition class="form-control" required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.price.id_for_label }}" class="form-label">Price (Rs.) <span class="text-danger">*</span></label>
+                            {% render_field form.price class="form-control" placeholder="e.g., 150000" required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.city.id_for_label }}" class="form-label">City <span class="text-danger">*</span></label>
+                            {% render_field form.city class="form-control" placeholder="e.g., Kathmandu" required="required" %}
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="{{ form.seller_name.id_for_label }}" class="form-label">Seller Name <span class="text-danger">*</span></label>
+                            {% render_field form.seller_name class="form-control" placeholder="Your full name" required="required" %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                    {% render_field form.description class="form-control" rows="5" placeholder="Provide detailed information about your bike including features, condition, any modifications, etc." %}
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="{{ form.product_image.id_for_label }}" class="form-label">Product Image</label>
+                            {% render_field form.product_image class="form-control" %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="{{ form.bluebook_page2.id_for_label }}" class="form-label">Bluebook Page 2</label>
+                            {% render_field form.bluebook_page2 class="form-control" %}
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="{{ form.bluebook_page9.id_for_label }}" class="form-label">Bluebook Page 9</label>
+                            {% render_field form.bluebook_page9 class="form-control" %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'main:my_deals' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Listing
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock main-content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const engineNumberField = document.getElementById('id_engine_number');
+  const chassisNumberField = document.getElementById('id_chassis_number');
+  const numberPlateField = document.getElementById('id_number_plate');
+
+  const engineError = document.getElementById('engine_number_error');
+  const chassisError = document.getElementById('chassis_number_error');
+  const plateError = document.getElementById('number_plate_error');
+
+  const currentProductId = "{{ product.id }}";
+
+  function checkUnique(field, fieldName, errorElement) {
+    const value = field.value.trim();
+    if (!value || !errorElement) return;
+
+    fetch('/check-unique-field/?field=' + fieldName + '&value=' + encodeURIComponent(value) + '&exclude_id=' + currentProductId, {
+      method: 'GET',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.exists) {
+        errorElement.textContent = 'This ' + fieldName.replace('_', ' ') + ' is already registered!';
+        errorElement.style.display = 'block';
+        field.classList.add('is-invalid');
+        field.classList.remove('is-valid');
+      } else {
+        errorElement.style.display = 'none';
+        field.classList.remove('is-invalid');
+        field.classList.add('is-valid');
+      }
+    })
+    .catch(error => {
+      console.error('Error during unique field check:', error);
+      if (errorElement) {
+         errorElement.textContent = 'Error checking uniqueness.';
+         errorElement.style.display = 'block';
+         field.classList.add('is-invalid');
+         field.classList.remove('is-valid');
+      }
+    });
+  }
+
+  engineNumberField.addEventListener('input', function() { checkUnique(this, 'engine_number', engineError); });
+  engineNumberField.addEventListener('blur', function() { checkUnique(this, 'engine_number', engineError); });
+
+  chassisNumberField.addEventListener('input', function() { checkUnique(this, 'chassis_number', chassisError); });
+  chassisNumberField.addEventListener('blur', function() { checkUnique(this, 'chassis_number', chassisError); });
+
+  numberPlateField.addEventListener('input', function() { checkUnique(this, 'number_plate', plateError); });
+  numberPlateField.addEventListener('blur', function() { checkUnique(this, 'number_plate', plateError); });
+
+  checkUnique(engineNumberField, 'engine_number', engineError);
+  checkUnique(chassisNumberField, 'chassis_number', chassisError);
+  checkUnique(numberPlateField, 'number_plate', plateError);
+
+  console.log('Form action:', form ? form.getAttribute('action') : 'Form not found');
+  console.log('Form method:', form ? form.getAttribute('method') : 'Form not found');
+  if (form) {
+    form.addEventListener('submit', function(event) {
+      const visibleErrors = document.querySelectorAll('.invalid-feedback[style*="display: block"]');
+      if (visibleErrors.length > 0) {
+        event.preventDefault();
+        const fieldId = visibleErrors[0].id.replace('_error', '');
+        const field = document.getElementById('id_' + fieldId);
+        if (field) field.focus();
+      }
+    });
+  }
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+
+{% endblock %}
